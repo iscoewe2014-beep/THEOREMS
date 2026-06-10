@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Circle Theorems: Alternate Segment & Chord Bisector</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: linear-gradient(135deg, #e9eef4 0%, #dfe6ef 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.94);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.25);
+            padding: 1.5rem;
+            max-width: 1200px;
+            width: 100%;
+            transition: 0.2s;
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin: 0 0 0.25rem 0;
+            color: #1a2c3e;
+            display: flex;
+            align-items: baseline;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .theorem-selector {
+            display: flex;
+            gap: 12px;
+            background: #eef2f7;
+            padding: 5px 10px;
+            border-radius: 60px;
+        }
+        .theorem-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2c4c6e;
+        }
+        .theorem-btn.active {
+            background: #2c3e50;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .theorem-btn:not(.active):hover {
+            background: #cbdbe6;
+        }
+        .sub {
+            color: #2c4c6e;
+            border-left: 4px solid #f0a34b;
+            padding-left: 15px;
+            margin: 10px 0 20px 0;
+            font-weight: 500;
+        }
+        .canvas-container {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05), 0 8px 20px rgba(0,0,0,0.1);
+            padding: 10px;
+            text-align: center;
+        }
+        canvas {
+            background: #fefef7;
+            border-radius: 24px;
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 20px;
+            margin: 20px 0 15px;
+        }
+        .step-nav {
+            display: flex;
+            gap: 12px;
+            background: #eef2f7;
+            padding: 6px 12px;
+            border-radius: 60px;
+            align-items: center;
+        }
+        button {
+            background: #2c3e50;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        button:hover {
+            background: #1f4e6e;
+            transform: scale(0.97);
+        }
+        .step-indicator {
+            background: white;
+            padding: 6px 16px;
+            border-radius: 32px;
+            font-weight: 600;
+            font-family: monospace;
+            font-size: 1rem;
+            color: #1e4663;
+        }
+        .angle-panel, .bisector-panel {
+            background: #eef2fa;
+            border-radius: 28px;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 8px;
+        }
+        .info-card {
+            background: white;
+            border-radius: 2rem;
+            padding: 8px 20px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            flex: 1;
+            min-width: 140px;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #1f4e6e;
+        }
+        .info-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            font-family: 'Courier New', monospace;
+            color: #c96f0e;
+        }
+        .explanation {
+            background: #fff2e3;
+            border-radius: 1.5rem;
+            padding: 14px 20px;
+            margin-top: 20px;
+            border-left: 6px solid #f0a34b;
+            line-height: 1.4;
+            color: #2c2e3a;
+            font-size: 0.95rem;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #ffffffcc;
+            padding: 6px 16px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+        }
+        input {
+            flex: 1;
+            min-width: 160px;
+        }
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #4a627a;
+        }
+        @media (max-width: 700px) {
+            .controls { flex-direction: column; align-items: stretch; }
+            .step-nav { justify-content: center; }
+            .info-card { padding: 6px 10px; }
+            .info-value { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>
+        📐 Circle Theorems 
+        <div class="theorem-selector">
+            <button id="btnAlternate" class="theorem-btn active">🔁 Alternate Segment</button>
+            <button id="btnBisector" class="theorem-btn">✂️ Chord Bisector</button>
+        </div>
+    </h1>
+    <div class="sub" id="theoremSubtitle">Angle between tangent & chord = angle in alternate segment</div>
+
+    <div class="canvas-container">
+        <canvas id="mainCanvas" width="800" height="500" style="width:100%; height:auto; max-width:800px; aspect-ratio:800/500"></canvas>
+    </div>
+
+    <!-- Alternate segment specific controls (shown only in that mode) -->
+    <div id="alternateControls" style="display: block;">
+        <div class="controls">
+            <div class="step-nav">
+                <button id="prevStepBtn">◀ Prev</button>
+                <span class="step-indicator" id="stepIndicator">Step 1/6</span>
+                <button id="nextStepBtn">Next ▶</button>
+            </div>
+            <div class="slider-container">
+                <span>🌀 Move point C (alternate arc)</span>
+                <input type="range" id="cAngleSlider" min="270" max="390" step="1" value="315">
+                <span id="cAngleDisplay" style="font-family:monospace;">315°</span>
+            </div>
+        </div>
+        <div class="angle-panel" id="alternatePanel">
+            <div class="info-card">
+                <div class="info-label">✂️ ∠ (tangent, chord AB)</div>
+                <div class="info-value" id="thetaValue">-- °</div>
+                <div style="font-size:0.7rem;">fixed angle θ</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">🔁 ∠ACB (alternate segment)</div>
+                <div class="info-value" id="acbValue">-- °</div>
+                <div style="font-size:0.7rem;">should equal θ → theorem holds</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chord bisector specific controls (hidden initially) -->
+    <div id="bisectorControls" style="display: none;">
+        <div class="controls">
+            <div class="step-nav">
+                <button id="prevStepBisect">◀ Prev</button>
+                <span class="step-indicator" id="stepIndicatorBisect">Step 1/5</span>
+                <button id="nextStepBisect">Next ▶</button>
+            </div>
+            <div class="slider-container">
+                <span>📏 Chord offset from centre (distance d)</span>
+                <input type="range" id="chordOffsetSlider" min="0" max="140" step="1" value="70">
+                <span id="offsetValue" style="font-family:monospace;">70 px</span>
+            </div>
+        </div>
+        <div class="bisector-panel" id="bisectorPanel">
+            <div class="info-card">
+                <div class="info-label">📐 Perpendicular from centre?</div>
+                <div class="info-value" id="perpStatus">✓ YES (bisects)</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">Half‑chord length (AM = MB)</div>
+                <div class="info-value" id="halfChordLen">-- px</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">Distance from centre (d)</div>
+                <div class="info-value" id="distCenter">-- px</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="explanation" id="proofExplanation">
+        💡 <strong>Step 1:</strong> Tangent at A is perpendicular to radius OA. Let angle between tangent and chord AB = θ.
+    </div>
+    <footer>
+        🧪 Switch theorems, drag sliders, and step through proofs. <br> 
+        Alternate segment: ∠(tangent, chord) = ∠ACB &nbsp;&nbsp;|&nbsp;&nbsp; Chord bisector: Perpendicular from centre ⇨ bisects chord.
+    </footer>
+</div>
+
+<script>
+    (function(){
+        // ----- shared canvas setup -----
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const width = 800, height = 500;
+        canvas.width = width;
+        canvas.height = height;
+
+        const O = { x: 400, y: 250 };
+        const R = 180;
+
+        // ----- THEOREM MODE -----
+        let currentMode = "alternate"; // "alternate" or "bisector"
+        
+        // ----- ALTERNATE SEGMENT DATA -----
+        const angleA_deg = 270;  // top point A
+        const angleB_deg = 30;   // point B
+        function getPointFromAngle(deg) {
+            const rad = deg * Math.PI / 180;
+            return { x: O.x + R * Math.cos(rad), y: O.y + R * Math.sin(rad) };
+        }
+        const A_alt = getPointFromAngle(angleA_deg);
+        const B_alt = getPointFromAngle(angleB_deg);
+        const tangentY = A_alt.y;
+
+        // compute θ (fixed angle between tangent and chord AB)
+        function computeThetaFixed() {
+            const AB = { x: B_alt.x - A_alt.x, y: B_alt.y - A_alt.y };
+            const tVec = { x: 1, y: 0 };
+            const dot = AB.x * tVec.x + AB.y * tVec.y;
+            const magAB = Math.hypot(AB.x, AB.y);
+            let cosTheta = dot / magAB;
+            cosTheta = Math.min(1, Math.max(-1, cosTheta));
+            return Math.acos(cosTheta) * 180 / Math.PI;
+        }
+        const thetaFixed = computeThetaFixed();
+
+        let currentCAngle = 315; // slider value 270..390 maps to 270..30deg
+        function getCAngle() {
+            let raw = currentCAngle;
+            return raw >= 360 ? raw - 360 : raw;
+        }
+        function getPointC() {
+            return getPointFromAngle(getCAngle());
+        }
+        function computeAngleACB(C) {
+            const CAx = A_alt.x - C.x, CAy = A_alt.y - C.y;
+            const CBx = B_alt.x - C.x, CBy = B_alt.y - C.y;
+            const dot = CAx*CBx + CAy*CBy;
+            const mag = Math.hypot(CAx, CAy) * Math.hypot(CBx, CBy);
+            if(mag < 1e-6) return 0;
+            let cos = dot / mag;
+            cos = Math.min(1, Math.max(-1, cos));
+            return Math.acos(cos) * 180 / Math.PI;
+        }
+
+        let altStep = 1;
+        const altStepsDesc = [
+            "",
+            "📌 <strong>Step 1: Tangent ⟂ radius</strong><br>OA is radius → OA ⟂ tangent. Define θ = angle between tangent and chord AB.",
+            "📐 <strong>Step 2: Right triangle relation</strong><br>∠OAB = 90° − θ (since OA ⟂ tangent).",
+            "🔺 <strong>Step 3: Isosceles triangle OAB</strong><br>OA = OB ⇒ ∠OBA = ∠OAB = 90° − θ.",
+            "🎯 <strong>Step 4: Central angle AOB</strong><br>Triangle sum gives ∠AOB = 2θ.",
+            "🧠 <strong>Step 5: Inscribed angle theorem</strong><br>∠ACB = ½ × ∠AOB = θ.",
+            "✅ <strong>Conclusion: Alternate Segment Theorem proved!</strong><br>∠(tangent, chord) = ∠ACB for any C on alternate arc."
+        ];
+
+        // ----- CHORD BISECTOR DATA -----
+        let chordOffset = 70; // distance from centre to chord (px), 0..140
+        // chord is horizontal? Actually we'll make chord perpendicular to vertical radius for clarity: chord horizontal line y = O.y + d? But offset is perpendicular distance.
+        // Better: chord is vertical? Let's draw chord as a line at distance d from centre, perpendicular to radius at that point. 
+        // For simplicity, we make chord horizontal: centre at (400,250). chord will be horizontal line y = O.y + offset (if offset positive downward).
+        // But chord must intersect circle: |offset| <= R. We'll allow offset from -R to R, but slider 0..140 (positive downward)
+        // Actually to show bisector nicely, chord horizontal => perpendicular from centre is vertical, hitting midpoint.
+        function getChordEndpoints(offsetY) {
+            // chord horizontal line at y = O.y + offsetY
+            const yLine = O.y + offsetY;
+            if(Math.abs(offsetY) >= R) return null;
+            const dx = Math.sqrt(R*R - offsetY*offsetY);
+            const left = { x: O.x - dx, y: yLine };
+            const right = { x: O.x + dx, y: yLine };
+            return { A: left, B: right, mid: { x: O.x, y: yLine } };
+        }
+
+        let bisectorStep = 1;
+        const bisectorStepsDesc = [
+            "",
+            "📏 <strong>Step 1: Draw a chord</strong><br>Chord AB is drawn at a distance d from the centre O.",
+            "📐 <strong>Step 2: Perpendicular from centre</strong><br>Drop perpendicular OM from O to chord AB (along vertical line).",
+            "🔺 <strong>Step 3: Congruent triangles</strong><br>OA = OB (radii), OM common, ∠OMA = ∠OMB = 90° ⇒ ΔOMA ≅ ΔOMB.",
+            "✂️ <strong>Step 4: Bisected chord</strong><br>Therefore AM = MB. The perpendicular from centre bisects the chord.",
+            "✅ <strong>Conclusion: Chord Bisector Theorem</strong><br>The perpendicular from the centre to a chord bisects the chord. (Converse also true.)"
+        ];
+
+        // ---- DOM elements ----
+        const btnAlt = document.getElementById('btnAlternate');
+        const btnBis = document.getElementById('btnBisector');
+        const altControlsDiv = document.getElementById('alternateControls');
+        const bisControlsDiv = document.getElementById('bisectorControls');
+        const theoremSub = document.getElementById('theoremSubtitle');
+        const explanationDiv = document.getElementById('proofExplanation');
+        
+        // Alternate buttons & sliders
+        const prevAlt = document.getElementById('prevStepBtn');
+        const nextAlt = document.getElementById('nextStepBtn');
+        const stepIndicatorAlt = document.getElementById('stepIndicator');
+        const cSlider = document.getElementById('cAngleSlider');
+        const cAngleDisplay = document.getElementById('cAngleDisplay');
+        const thetaSpan = document.getElementById('thetaValue');
+        const acbSpan = document.getElementById('acbValue');
+        
+        // Bisector elements
+        const prevBis = document.getElementById('prevStepBisect');
+        const nextBis = document.getElementById('nextStepBisect');
+        const stepIndicatorBis = document.getElementById('stepIndicatorBisect');
+        const offsetSlider = document.getElementById('chordOffsetSlider');
+        const offsetSpan = document.getElementById('offsetValue');
+        const perpStatusSpan = document.getElementById('perpStatus');
+        const halfLenSpan = document.getElementById('halfChordLen');
+        const distCenterSpan = document.getElementById('distCenter');
+
+        // ----- DRAWING FUNCTIONS (mode-aware)-----
+        function drawAlternate() {
+            ctx.clearRect(0, 0, width, height);
+            // circle
+            ctx.beginPath();
+            ctx.arc(O.x, O.y, R, 0, 2*Math.PI);
+            ctx.strokeStyle = "#1f4970";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+            ctx.fillStyle = "#fefaf0";
+            ctx.fill();
+
+            // tangent
+            ctx.beginPath();
+            ctx.moveTo(A_alt.x - 130, tangentY);
+            ctx.lineTo(A_alt.x + 150, tangentY);
+            ctx.strokeStyle = "#9ca3af";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = "#5b6e8c";
+            ctx.font = "italic 12px 'Segoe UI'";
+            ctx.fillText("tangent", A_alt.x + 40, tangentY - 6);
+            
+            const C = getPointC();
+            const angleACB = computeAngleACB(C);
+            
+            // chord AB, AC, BC
+            ctx.beginPath();
+            ctx.moveTo(A_alt.x, A_alt.y);
+            ctx.lineTo(B_alt.x, B_alt.y);
+            ctx.strokeStyle = "#2b5f8a";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(A_alt.x, A_alt.y);
+            ctx.lineTo(C.x, C.y);
+            ctx.strokeStyle = "#b45309";
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(B_alt.x, B_alt.y);
+            ctx.lineTo(C.x, C.y);
+            ctx.stroke();
+            
+            // radii
+            ctx.beginPath();
+            ctx.moveTo(O.x, O.y);
+            ctx.lineTo(A_alt.x, A_alt.y);
+            ctx.strokeStyle = "#bbb";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(O.x, O.y);
+            ctx.lineTo(B_alt.x, B_alt.y);
+            ctx.stroke();
+            
+            ctx.fillStyle = "#c2410c";
+            ctx.beginPath();
+            ctx.arc(O.x, O.y, 4, 0, 2*Math.PI);
+            ctx.fill();
+            ctx.fillStyle = "#1e293b";
+            ctx.font = "bold 14px 'Segoe UI'";
+            ctx.fillText("O", O.x-8, O.y-4);
+            ctx.fillStyle = "#1f5e3a";
+            ctx.fillText("A", A_alt.x-10, A_alt.y-5);
+            ctx.fillText("B", B_alt.x+5, B_alt.y-4);
+            ctx.fillStyle = "#b45309";
+            ctx.fillText("C", C.x+5, C.y-4);
+            
+            // angle θ at A
+            const chordDir = { x: B_alt.x - A_alt.x, y: B_alt.y - A_alt.y };
+            let angleChord = Math.atan2(chordDir.y, chordDir.x);
+            let angleTan = 0;
+            let sweepPos = angleChord - angleTan;
+            if(sweepPos < 0) sweepPos += 2*Math.PI;
+            if(sweepPos > Math.PI) sweepPos = 2*Math.PI - sweepPos;
+            ctx.beginPath();
+            ctx.arc(A_alt.x, A_alt.y, 28, angleTan, angleTan + sweepPos, false);
+            ctx.strokeStyle = "#dc2626";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = "#f9731611";
+            ctx.fill();
+            ctx.fillStyle = "#b91c1c";
+            ctx.font = "bold 14px monospace";
+            ctx.fillText("θ", A_alt.x+18, A_alt.y-12);
+            
+            // angle ACB
+            const vecCA = { x: A_alt.x - C.x, y: A_alt.y - C.y };
+            const vecCB = { x: B_alt.x - C.x, y: B_alt.y - C.y };
+            let angCA = Math.atan2(vecCA.y, vecCA.x);
+            let angCB = Math.atan2(vecCB.y, vecCB.x);
+            let sweepC = angCB - angCA;
+            if (sweepC > Math.PI) sweepC -= 2*Math.PI;
+            if (sweepC < -Math.PI) sweepC += 2*Math.PI;
+            ctx.beginPath();
+            ctx.arc(C.x, C.y, 24, angCA, angCA + sweepC, sweepC < 0);
+            ctx.strokeStyle = "#16a34a";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = "#22c55e30";
+            ctx.fill();
+            ctx.fillStyle = "#15803d";
+            ctx.fillText(`${angleACB.toFixed(1)}°`, C.x-8, C.y-10);
+            
+            // step highlights (simplified but effective)
+            if(altStep >= 2) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(O.x, O.y);
+                ctx.lineTo(A_alt.x, A_alt.y);
+                ctx.strokeStyle = "#3b82f6";
+                ctx.setLineDash([6, 8]);
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+            }
+            if(altStep >= 4) {
+                ctx.save();
+                const aRad = Math.atan2(A_alt.y-O.y, A_alt.x-O.x);
+                const bRad = Math.atan2(B_alt.y-O.y, B_alt.x-O.x);
+                let sweep = (bRad - aRad + 2*Math.PI) % (2*Math.PI);
+                if(sweep > Math.PI) sweep = 2*Math.PI - sweep;
+                ctx.beginPath();
+                ctx.arc(O.x, O.y, R*0.4, aRad, aRad + sweep, false);
+                ctx.strokeStyle = "#e67e22";
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([4,6]);
+                ctx.stroke();
+                ctx.fillStyle = "#f39c1222";
+                ctx.fill();
+                ctx.fillStyle = "#c9690e";
+                ctx.font = "bold 13px 'Segoe UI'";
+                const midAng = aRad + sweep/2;
+                ctx.fillText("2θ", O.x + (R*0.55)*Math.cos(midAng)-8, O.y + (R*0.55)*Math.sin(midAng)-4);
+                ctx.setLineDash([]);
+                ctx.restore();
+            }
+            thetaSpan.innerText = `${thetaFixed.toFixed(1)}°`;
+            acbSpan.innerText = `${angleACB.toFixed(1)}°`;
+            cAngleDisplay.innerText = `${currentCAngle}°` + (currentCAngle>=360?" (0°)":"");
+        }
+        
+        function drawBisector() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.beginPath();
+            ctx.arc(O.x, O.y, R, 0, 2*Math.PI);
+            ctx.strokeStyle = "#1f4970";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+            ctx.fillStyle = "#fefaf0";
+            ctx.fill();
+            
+            const offsetY = chordOffset;
+            const chordData = getChordEndpoints(offsetY);
+            if(!chordData) return;
+            const { A, B, mid } = chordData;
+            // draw chord
+            ctx.beginPath();
+            ctx.moveTo(A.x, A.y);
+            ctx.lineTo(B.x, B.y);
+            ctx.strokeStyle = "#2b5f8a";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            // draw perpendicular from centre to chord (vertical line)
+            ctx.beginPath();
+            ctx.moveTo(O.x, O.y);
+            ctx.lineTo(mid.x, mid.y);
+            ctx.strokeStyle = "#e67e22";
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash(bisectorStep >= 2 ? [] : [8,6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            // mark right angle at mid
+            ctx.beginPath();
+            const leg = 8;
+            ctx.moveTo(mid.x - leg, mid.y);
+            ctx.lineTo(mid.x, mid.y);
+            ctx.lineTo(mid.x, mid.y - leg);
+            ctx.strokeStyle = "#c2410c";
+            ctx.stroke();
+            
+            // radii OA, OB (dashed if step < 3)
+            ctx.save();
+            if(bisectorStep < 3) ctx.setLineDash([6,8]);
+            ctx.beginPath();
+            ctx.moveTo(O.x, O.y);
+            ctx.lineTo(A.x, A.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(O.x, O.y);
+            ctx.lineTo(B.x, B.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+            
+            // labels
+            ctx.fillStyle = "#1f5e3a";
+            ctx.font = "bold 14px 'Segoe UI'";
+            ctx.fillText("A", A.x-10, A.y-4);
+            ctx.fillText("B", B.x+5, B.y-4);
+            ctx.fillStyle = "#c2410c";
+            ctx.fillText("M", mid.x+5, mid.y-4);
+            ctx.fillStyle = "#1e293b";
+            ctx.fillText("O", O.x-8, O.y-4);
+            
+            // mark equal segments AM and MB if step >= 3
+            if(bisectorStep >= 3) {
+                const half = Math.hypot(A.x - mid.x, A.y - mid.y);
+                ctx.beginPath();
+                ctx.moveTo((A.x+mid.x)/2-6, (A.y+mid.y)/2-3);
+                ctx.lineTo((A.x+mid.x)/2+6, (A.y+mid.y)/2+3);
+                ctx.moveTo((A.x+mid.x)/2+6, (A.y+mid.y)/2-3);
+                ctx.lineTo((A.x+mid.x)/2-6, (A.y+mid.y)/2+3);
+                ctx.moveTo((B.x+mid.x)/2-6, (B.y+mid.y)/2-3);
+                ctx.lineTo((B.x+mid.x)/2+6, (B.y+mid.y)/2+3);
+                ctx.moveTo((B.x+mid.x)/2+6, (B.y+mid.y)/2-3);
+                ctx.lineTo((B.x+mid.x)/2-6, (B.y+mid.y)/2+3);
+                ctx.strokeStyle = "#16a34a";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            
+            // update panel values
+            const halfLen = Math.hypot(A.x - mid.x, A.y - mid.y);
+            halfLenSpan.innerText = `${halfLen.toFixed(1)} px`;
+            distCenterSpan.innerText = `${Math.abs(offsetY).toFixed(1)} px`;
+            perpStatusSpan.innerText = (bisectorStep >= 4) ? "✓ AM = MB (bisected)" : "⟂ from centre meets at M";
+            offsetSpan.innerText = `${offsetY} px`;
+        }
+        
+        function draw() {
+            if(currentMode === "alternate") drawAlternate();
+            else drawBisector();
+        }
+        
+        // ----- MODE SWITCHING -----
+        function setMode(mode) {
+            currentMode = mode;
+            if(mode === "alternate") {
+                altControlsDiv.style.display = "block";
+                bisControlsDiv.style.display = "none";
+                btnAlt.classList.add("active");
+                btnBis.classList.remove("active");
+                theoremSub.innerText = "Angle between tangent & chord = angle in alternate segment";
+                // restore step & slider
+                altStep = Math.min(altStep, 6);
+                stepIndicatorAlt.innerText = `Step ${altStep}/6`;
+                explanationDiv.innerHTML = altStepsDesc[altStep];
+                draw();
+            } else {
+                altControlsDiv.style.display = "none";
+                bisControlsDiv.style.display = "block";
+                btnAlt.classList.remove("active");
+                btnBis.classList.add("active");
+                theoremSub.innerText = "Perpendicular from centre to a chord bisects the chord";
+                bisectorStep = Math.min(bisectorStep, 5);
+                stepIndicatorBis.innerText = `Step ${bisectorStep}/5`;
+                explanationDiv.innerHTML = bisectorStepsDesc[bisectorStep];
+                draw();
+            }
+        }
+        
+        // ----- EVENT HANDLERS -----
+        // Alternate
+        function setAltStep(step) {
+            altStep = Math.min(6, Math.max(1, step));
+            stepIndicatorAlt.innerText = `Step ${altStep}/6`;
+            explanationDiv.innerHTML = altStepsDesc[altStep];
+            draw();
+        }
+        prevAlt.addEventListener('click', () => { if(currentMode==="alternate") setAltStep(altStep-1); });
+        nextAlt.addEventListener('click', () => { if(currentMode==="alternate") setAltStep(altStep+1); });
+        cSlider.addEventListener('input', (e) => {
+            if(currentMode !== "alternate") return;
+            currentCAngle = parseFloat(e.target.value);
+            draw();
+        });
+        
+        // Bisector
+        function setBisectorStep(step) {
+            bisectorStep = Math.min(5, Math.max(1, step));
+            stepIndicatorBis.innerText = `Step ${bisectorStep}/5`;
+            explanationDiv.innerHTML = bisectorStepsDesc[bisectorStep];
+            draw();
+        }
+        prevBis.addEventListener('click', () => { if(currentMode==="bisector") setBisectorStep(bisectorStep-1); });
+        nextBis.addEventListener('click', () => { if(currentMode==="bisector") setBisectorStep(bisectorStep+1); });
+        offsetSlider.addEventListener('input', (e) => {
+            if(currentMode !== "bisector") return;
+            chordOffset = parseFloat(e.target.value);
+            draw();
+        });
+        
+        btnAlt.addEventListener('click', () => setMode("alternate"));
+        btnBis.addEventListener('click', () => setMode("bisector"));
+        
+        // initial draw
+        setMode("alternate");
+        // ensure alternative slider updates
+        cSlider.value = currentCAngle;
+        offsetSlider.value = chordOffset;
+        draw();
+        window.addEventListener('resize', () => draw());
+    })();
+</script>
+</body>
+</html>
